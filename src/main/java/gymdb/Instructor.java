@@ -1,9 +1,9 @@
 package gymdb;
 
-import jakarta.persistence.Entity;
-import jakarta.persistence.GeneratedValue;
-import jakarta.persistence.GenerationType;
-import jakarta.persistence.Id;
+import jakarta.persistence.*;
+
+import java.util.ArrayList;
+import java.util.List;
 
 @Entity
 public class Instructor {
@@ -13,6 +13,9 @@ public class Instructor {
 
     private String name;
     private String phone;
+
+    @OneToMany(mappedBy = "instructor")
+    private List<WorkoutClass> workoutClasses = new ArrayList<>();
 
 
     public Integer getId() {
