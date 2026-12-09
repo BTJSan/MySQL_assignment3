@@ -1,0 +1,63 @@
+package gymdb;
+
+import jakarta.persistence.EntityManager;
+import jakarta.persistence.EntityManagerFactory;
+
+import java.util.List;
+import java.util.function.Consumer;
+import java.util.function.Function;
+
+public class WorkoutClassRepository {
+
+    private EntityManagerFactory emf;
+
+    public WorkoutClassRepository(EntityManagerFactory emf) {
+        this.emf = emf;
+    }
+
+    public WorkoutClass create(WorkoutClass workoutClass) {
+        try (var em = emf.createEntityManager()) {
+            var tx = em.getTransaction();
+            tx.begin();
+            em.persist(workoutClass);
+            tx.commit();
+            em.refresh(workoutClass);
+            return workoutClass;
+        }
+    }
+
+    public WorkoutClass findById(int id) {
+        try (var em = emf.createEntityManager()) {
+            return em.find(WorkoutClass.class, id);
+        }
+    }
+
+    public List<WorkoutClass> findAll() {
+        try (var em = emf.createEntityManager()) {
+            return em.createQuery("select wc from WorkoutClass wc",
+                    WorkoutClass.class)
+                    .getResultList();
+        }
+    }
+
+    public WorkoutClass update(Function<EntityManager, WorkoutClass> work) {
+        try (var em = emf.createEntityManager()) {
+            var tx = em.getTransaction();
+            try {
+                tx.begin();
+                WorkoutClass result = work.apply(em);
+                em.merge(result);
+                tx.commit();
+                return result;
+            } catch (Exception e) {
+                if (!tx.isActive())
+                    tx.rollback();
+                throw e;
+            }
+        }
+    }
+
+    //delete
+
+    //findByWeekday
+}
