@@ -58,6 +58,29 @@ public class WorkoutClassRepository {
     }
 
     //delete
+    public void delete(int id) {
+        inTransactionVoid(em -> {
+            var workoutClass = em.find(WorkoutClass.class, id);
+            if (workoutClass != null)
+                em.remove(workoutClass);
+        });
+
+    }
+
+    public void inTransactionVoid(Consumer<EntityManager> work) {
+        try (var em = emf.createEntityManager()) {
+            var tx = em.getTransaction();
+            try {
+                tx.begin();
+                work.accept(em);
+                tx.commit();
+            } catch (Exception e) {
+                if (!tx.isActive())
+                    tx.rollback();
+                throw e;
+            }
+        }
+    }
 
     //findByWeekday
 }
