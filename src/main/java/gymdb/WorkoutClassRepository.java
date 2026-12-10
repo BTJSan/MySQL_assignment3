@@ -82,5 +82,11 @@ public class WorkoutClassRepository {
         }
     }
 
-    //findByWeekday
+    public List<WorkoutClass> findByWeekday(WorkoutClass.Weekday weekday) {
+        try (var em = emf.createEntityManager()) {
+            return em.createQuery("select w from WorkoutClass w where w.weekday = :weekday", WorkoutClass.class)
+                    .setParameter("weekday", weekday)
+                    .getResultList();
+        }
+    }
 }
