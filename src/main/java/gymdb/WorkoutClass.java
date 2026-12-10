@@ -23,6 +23,18 @@ public class WorkoutClass {
     @JoinColumn(name = "instructor_id",  nullable = false)
     private Instructor instructor;
 
+    public WorkoutClass() {}
+
+    public WorkoutClass(int id, String name, Weekday weekday, LocalTime startTime,
+                        int maxSpots, Instructor instructor) {
+        this.id = id;
+        this.name = name;
+        this.weekday = weekday;
+        this.startTime = startTime;
+        this.maxSpots = maxSpots;
+        this.instructor = instructor;
+    }
+
     public Integer getId() {
         return id;
     }

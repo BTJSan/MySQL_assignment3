@@ -40,7 +40,21 @@ public class WorkoutClassRepository {
         }
     }
 
-    public WorkoutClass update(Function<EntityManager, WorkoutClass> work) {
+    public WorkoutClass update(WorkoutClass workoutClass) {
+        return inTransaction(em -> em.merge(workoutClass));
+    }
+
+    //delete
+    public void delete(int id) {
+        inTransactionVoid(em -> {
+            var workoutClass = em.find(WorkoutClass.class, id);
+            if (workoutClass != null)
+                em.remove(workoutClass);
+        });
+
+    }
+
+    public WorkoutClass inTransaction(Function<EntityManager, WorkoutClass> work) {
         try (var em = emf.createEntityManager()) {
             var tx = em.getTransaction();
             try {
@@ -55,16 +69,6 @@ public class WorkoutClassRepository {
                 throw e;
             }
         }
-    }
-
-    //delete
-    public void delete(int id) {
-        inTransactionVoid(em -> {
-            var workoutClass = em.find(WorkoutClass.class, id);
-            if (workoutClass != null)
-                em.remove(workoutClass);
-        });
-
     }
 
     public void inTransactionVoid(Consumer<EntityManager> work) {
