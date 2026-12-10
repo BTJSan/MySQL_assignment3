@@ -5,6 +5,8 @@ import jakarta.persistence.EntityManagerFactory;
 import jakarta.persistence.Persistence;
 import jakarta.persistence.PersistenceConfiguration;
 
+import java.time.LocalTime;
+
 
 public class GymDBMain {
     static void main() {
@@ -22,7 +24,30 @@ public class GymDBMain {
         try (EntityManagerFactory emf = Persistence.createEntityManagerFactory(config);
              EntityManager em = emf.createEntityManager()) {
 
-        }
+            //Skapa nytt pass till workout_class med create-metoden.
+            var wcr = new WorkoutClassRepository(emf);
 
+            WorkoutClass newWorkoutClass = new WorkoutClass();
+            newWorkoutClass.setName("Boxing");
+            newWorkoutClass.setWeekday(WorkoutClass.Weekday.Friday);
+            newWorkoutClass.setStartTime(LocalTime.parse("18:00:00"));
+            newWorkoutClass.setMaxSpots(16);
+            newWorkoutClass.setInstructor(em.getReference(Instructor.class, 2));
+
+            wcr.create(newWorkoutClass);
+            IO.println("Nytt pass sparat: " + newWorkoutClass.getId() +  newWorkoutClass.getName());
+
+            //Hitta ett pass med findById
+            var result = wcr.findById(2);
+            IO.println("Pass med id: " + result.getId() +
+                    "\nPass: " + result.getName() +
+                    "\nDag: " + result.getWeekday() +
+                    "\nStarttid: " + result.getStartTime() +
+                    "\nMax antal platser: " + result.getMaxSpots() +
+                    "\nInstruktör: " + result.getInstructor().getName());
+
+
+
+        }
     }
 }
