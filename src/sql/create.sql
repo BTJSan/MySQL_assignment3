@@ -37,7 +37,7 @@ order by start_time asc;
 
 select workout_class.name, instructor.name
 from workout_class
-left join instructor on instructor.id = workout_class.instructor_id;
+join instructor on instructor.id = workout_class.instructor_id;
 
 select instructor.id, instructor.name, count(instructor_id)
 from instructor
